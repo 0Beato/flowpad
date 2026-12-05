@@ -87,3 +87,14 @@ export function parseSessionId(value: unknown): string {
   if (typeof value !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(value)) throw new Error("sessionId inválido.");
   return value;
 }
+
+export interface Settings {
+  language: "auto" | "pt" | "en";
+}
+export const defaultSettings = (): Settings => ({ language: "auto" });
+
+/** Validate untrusted JSON into Settings; throws on anything malformed. */
+export function parseSettings(value: unknown): Settings {
+  if (!isObj(value) || !["auto", "pt", "en"].includes(value.language as string)) throw new Error("Invalid settings.");
+  return { language: value.language as Settings["language"] };
+}

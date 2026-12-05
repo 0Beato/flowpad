@@ -1,6 +1,9 @@
 import { createRoot, type Root } from "react-dom/client";
-import type { PluginAction, PluginActionContext, PluginFrontendContext, PluginSurfaceProps, PluginWidgetHandle } from "learnharness-plugin-api";
-import { parseBoard, type Board } from "./model.ts";
+import type {
+  PluginAction, PluginActionContext, PluginFrontendContext, PluginSettingsSchema, PluginSurfaceProps, PluginWidgetHandle,
+} from "learnharness-plugin-api";
+import { parseBoard, parseSettings, type Board } from "./model.ts";
+import { LANG_SETTINGS, STRINGS, resolveLang, type LangSetting } from "./i18n.ts";
 import { BoardApp, Loading, type BoardProps } from "./board.tsx";
 
 type SessionAction = Extract<PluginActionContext, { surface: "session" }>;
@@ -32,6 +35,10 @@ export async function activate(ctx: PluginFrontendContext): Promise<() => void> 
   let open: OpenBoard | undefined;
   const cache = new Map<string, Board>();
   const cleanups: (() => void)[] = [];
+  let language: LangSetting = "auto";
+  const strings = () => STRINGS[resolveLang(language)];
+  /** Re-render open boards after the language changes. */
+  const rerenders = new Set<() => void>();
 
   async function load(sessionId: string): Promise<Board> {
     const cached = cache.get(sessionId);
@@ -70,20 +77,24 @@ export async function activate(ctx: PluginFrontendContext): Promise<() => void> 
           let loaded: Board | undefined;
           const render = (error?: string) => {
             if (!root) return;
-            if (!loaded) { root.render(<Loading error={error} />); return; }
-            root.render(<BoardApp initial={loaded} note={note} colorMode={mode}
+            if (!loaded) { root.render(<Loading error={error} strings={strings()} />); return; }
+            root.render(<BoardApp initial={loaded} note={note} colorMode={mode} strings={strings()}
               save={b => save(sessionId, b)} onClose={() => close(board)} />);
           };
+          let lastError: string | undefined;
+          const rerender = () => render(lastError);
+          rerenders.add(rerender);
           render();
-          load(sessionId).then(b => { loaded = b; render(); }, (e: unknown) => render(e instanceof Error ? e.message : String(e)));
+          load(sessionId).then(b => { loaded = b; render(); }, (e: unknown) => { lastError = e instanceof Error ? e.message : String(e); render(lastError); });
           // Follow the app's light/dark switch live.
           const observer = new MutationObserver(() => {
             const next = colorMode();
-            if (next !== mode) { mode = next; render(); }
+            if (next !== mode) { mode = next; rerender(); }
           });
           observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
           return () => {
             observer.disconnect();
+            rerenders.delete(rerender);
             // Unmounting flushes any pending save inside the board.
             root?.unmount();
             root = undefined;
@@ -114,6 +125,29 @@ export async function activate(ctx: PluginFrontendContext): Promise<() => void> 
   try {
     cleanups.push(ctx.registerAction(action));
     cleanups.push(ctx.placeAction({ id: "session-flowpad", actionId: "flowpad", location: "top-bar", sessions: ["teaching", "practice"] }));
+    const schema = (): PluginSettingsSchema => {
+      const s = strings();
+      return { rows: [{
+        type: "dropdown", key: "language", label: s.settingsLanguage, description: s.settingsLanguageHint, value: language,
+        options: LANG_SETTINGS.map(value => ({ value, label: s.settingsOptions[value] })),
+        async onChange(value) {
+          const saved = parseSettings(await ctx.call("save-settings", { language: value }));
+          applyLanguage(saved.language);
+        },
+      }] };
+    };
+    const settings = ctx.registerSettings(schema());
+    cleanups.push(() => settings.dispose());
+    const applyLanguage = (next: LangSetting) => {
+      if (disposed || next === language) return;
+      language = next;
+      settings.update(schema());
+      for (const rerender of rerenders) rerender();
+    };
+    ctx.call("load-settings", null).then(
+      value => applyLanguage(parseSettings(value).language),
+      (error: unknown) => console.warn("Flowpad: could not load settings.", error),
+    );
   } catch (error) { dispose(); throw error; }
   return dispose;
 }

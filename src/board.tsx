@@ -5,7 +5,8 @@ import {
   type Connection, type Edge, type EdgeProps, type Node, type NodeProps, type Viewport,
 } from "@xyflow/react";
 import { BOARD_VERSION, CARD_KINDS, EDGE_KINDS, STATUSES, type Board, type CardData, type CardKind, type EdgeKind } from "./model.ts";
-import { CARDS, EDGES, ICON_CLOSE, ICON_NOTE, STATUS_LABEL } from "./meta.tsx";
+import { CARDS, EDGES, ICON_CLOSE, ICON_NOTE } from "./meta.tsx";
+import { isDefaultEdgeLabel, type Strings } from "./i18n.ts";
 
 type CardNode = Node<CardData & Record<string, unknown>, "card">;
 type EdgeData = { kind: EdgeKind; label: string } & Record<string, unknown>;
@@ -16,6 +17,7 @@ const CARD_H = 130;
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 
 interface Api {
+  s: Strings;
   updateCard(id: string, patch: Partial<CardData>): void;
   updateEdge(id: string, patch: Partial<EdgeData>): void;
   /** True once for a card that was just created, so it opens in edit mode. */
@@ -64,9 +66,9 @@ const CardView = memo(function CardView({ id, data, selected }: NodeProps<CardNo
         <Handle key={side} id={side} type="source" position={side as Position} className="qd-handle" />
       ))}
       <div className="qd-card-head">
-        <button type="button" className="qd-kind nodrag" title="Trocar tipo do cartão" onClick={() => setMenu(m => !m)}>
+        <button type="button" className="qd-kind nodrag" title={api.s.changeKind} onClick={() => setMenu(m => !m)}>
           <span className="qd-kind-icon">{meta.icon}</span>
-          <span>{meta.label}</span>
+          <span>{api.s.cards[data.kind]}</span>
           <span className="qd-caret">▾</span>
         </button>
         {menu && (
@@ -75,14 +77,14 @@ const CardView = memo(function CardView({ id, data, selected }: NodeProps<CardNo
               <button key={kind} type="button" role="menuitem" style={{ "--qd-c": CARDS[kind].color } as CSSProperties}
                 className={kind === data.kind ? "is-active" : ""}
                 onClick={() => { api.updateCard(id, { kind }); setMenu(false); }}>
-                <span className="qd-kind-icon">{CARDS[kind].icon}</span>{CARDS[kind].label}
+                <span className="qd-kind-icon">{CARDS[kind].icon}</span>{api.s.cards[kind]}
               </button>
             ))}
           </div>
         )}
       </div>
       {editing ? (
-        <textarea className="qd-text-edit nodrag nowheel nopan" value={data.text} placeholder="Escreva aqui…"
+        <textarea className="qd-text-edit nodrag nowheel nopan" value={data.text} placeholder={api.s.writeHere}
           ref={el => { if (el) { el.style.height = "auto"; el.style.height = `${el.scrollHeight}px`; } textRef.current = el; }}
           onFocus={e => { const v = e.currentTarget.value; e.currentTarget.setSelectionRange(v.length, v.length); }}
           onChange={e => api.updateCard(id, { text: e.target.value })}
@@ -93,14 +95,14 @@ const CardView = memo(function CardView({ id, data, selected }: NodeProps<CardNo
             }
           }} />
       ) : (
-        <div className="qd-text" title="Clique duas vezes para editar">
-          {data.text || <span className="qd-placeholder">Clique duas vezes para escrever</span>}
+        <div className="qd-text" title={api.s.doubleClickToEdit}>
+          {data.text || <span className="qd-placeholder">{api.s.doubleClickToWrite}</span>}
         </div>
       )}
       <div className="qd-card-foot">
-        <button type="button" className={`qd-status nodrag s-${data.status}`} title="Mudar status"
+        <button type="button" className={`qd-status nodrag s-${data.status}`} title={api.s.changeStatus}
           onClick={() => api.updateCard(id, { status: nextStatus })}>
-          {data.status !== "none" && <span className="qd-dot" />}{STATUS_LABEL[data.status]}
+          {data.status !== "none" && <span className="qd-dot" />}{api.s.status[data.status]}
         </button>
         <span className="qd-num">#{data.num}</span>
       </div>
@@ -116,7 +118,8 @@ const EdgeView = memo(function EdgeView(props: EdgeProps<LabeledEdge>) {
   const [editing, setEditing] = useState(false);
   const kind = data?.kind ?? "segue";
   const meta = EDGES[kind];
-  const label = data?.label ?? meta.label;
+  const saved = data?.label ?? "";
+  const label = isDefaultEdgeLabel(kind, saved) ? api.s.edges[kind] : saved;
   const [path, lx, ly] = getBezierPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition });
   return (
     <>
@@ -126,7 +129,7 @@ const EdgeView = memo(function EdgeView(props: EdgeProps<LabeledEdge>) {
       <EdgeLabelRenderer>
         <div className={`qd-edge-label nodrag nopan${selected ? " is-selected" : ""}`}
           style={{ transform: `translate(-50%, -50%) translate(${lx}px, ${ly}px)`, "--qd-c": meta.color } as CSSProperties}
-          onDoubleClick={e => { e.stopPropagation(); setEditing(true); }} title="Clique duas vezes para renomear">
+          onDoubleClick={e => { e.stopPropagation(); setEditing(true); }} title={api.s.doubleClickToRename}>
           {editing ? (
             <input className="qd-edge-input" autoFocus defaultValue={label} maxLength={60}
               onBlur={e => { api.updateEdge(id, { label: e.currentTarget.value.trim() }); setEditing(false); }}
@@ -137,12 +140,12 @@ const EdgeView = memo(function EdgeView(props: EdgeProps<LabeledEdge>) {
           {selected && !editing && (
             <div className="qd-edge-kinds">
               {EDGE_KINDS.map(k => (
-                <button key={k} type="button" title={EDGES[k].label} className={k === kind ? "is-active" : ""}
+                <button key={k} type="button" title={api.s.edges[k]} className={k === kind ? "is-active" : ""}
                   style={{ "--qd-c": EDGES[k].color } as CSSProperties}
                   onClick={e => {
                     e.stopPropagation();
-                    // Keep a custom label; swap the default one.
-                    const nextLabel = label === meta.label ? EDGES[k].label : label;
+                    // Keep a custom label; swap a default one.
+                    const nextLabel = isDefaultEdgeLabel(kind, saved) ? api.s.edges[k] : saved;
                     api.updateEdge(id, { kind: k, label: nextLabel });
                   }}>
                   <EdgeSample kind={k} />
@@ -175,13 +178,14 @@ export interface BoardProps {
   /** Text from "Thinking while reading" (or the composer) when the board was opened. */
   note: { text: string; source: "leitura" | "mensagem" } | null;
   colorMode: "light" | "dark";
+  strings: Strings;
   save(board: Board): Promise<void>;
   onClose(): void;
 }
 
 type SaveState = { kind: "idle" | "saving" | "saved" } | { kind: "error"; message: string };
 
-function BoardInner({ initial, note, colorMode, save, onClose }: BoardProps) {
+function BoardInner({ initial, note, colorMode, strings: s, save, onClose }: BoardProps) {
   const rf = useReactFlow<CardNode, LabeledEdge>();
   const wrapper = useRef<HTMLDivElement>(null);
   const [nodes, setNodes, onNodesChange] = useNodesState<CardNode>(
@@ -199,10 +203,11 @@ function BoardInner({ initial, note, colorMode, save, onClose }: BoardProps) {
   const [viewportTick, setViewportTick] = useState(0);
 
   const api = useMemo<Api>(() => ({
+    s,
     updateCard: (id, patch) => setNodes(ns => ns.map(n => (n.id === id ? { ...n, data: { ...n.data, ...patch } } : n))),
     updateEdge: (id, patch) => setEdges(es => es.map(e => (e.id === id ? decorate({ ...e, data: { ...e.data!, ...patch } }) : e))),
     takeAutoEdit: id => autoEdit.current.delete(id),
-  }), [setNodes, setEdges]);
+  }), [s, setNodes, setEdges]);
 
   // ── persistence (debounced, flushed on unmount) ──
   const serialize = useCallback((): Board => ({
@@ -261,8 +266,8 @@ function BoardInner({ initial, note, colorMode, save, onClose }: BoardProps) {
   const onConnect = useCallback((c: Connection) => {
     if (c.source === c.target) return;
     setEdges(es => addEdge(decorate({ ...c, id: uid(), sourceHandle: c.sourceHandle ?? null, targetHandle: c.targetHandle ?? null,
-      data: { kind: edgeKind, label: EDGES[edgeKind].label } }), es));
-  }, [edgeKind, setEdges]);
+      data: { kind: edgeKind, label: s.edges[edgeKind] } }), es));
+  }, [edgeKind, setEdges, s]);
 
   const onPaneDoubleClick = useCallback((e: React.MouseEvent) => {
     const target = e.target as HTMLElement;
@@ -272,8 +277,8 @@ function BoardInner({ initial, note, colorMode, save, onClose }: BoardProps) {
   }, [rf, createCard, cardKind]);
 
   const noteText = note?.text.trim() ?? "";
-  const statusText = saveState.kind === "saving" ? "Salvando…" : saveState.kind === "saved" ? "Salvo" :
-    saveState.kind === "error" ? "Erro ao salvar" : "";
+  const statusText = saveState.kind === "saving" ? s.saving : saveState.kind === "saved" ? s.saved :
+    saveState.kind === "error" ? s.saveError : "";
 
   return (
     <ApiContext.Provider value={api}>
@@ -297,8 +302,8 @@ function BoardInner({ initial, note, colorMode, save, onClose }: BoardProps) {
               {CARD_KINDS.map(kind => (
                 <button key={kind} type="button" className={`qd-chip${kind === cardKind ? " is-active" : ""}`}
                   style={{ "--qd-c": CARDS[kind].color } as CSSProperties}
-                  title={`Adicionar cartão “${CARDS[kind].label}”`} onClick={() => createCard(kind)}>
-                  <span className="qd-kind-icon">{CARDS[kind].icon}</span>{CARDS[kind].label}
+                  title={s.addCard(s.cards[kind])} onClick={() => createCard(kind)}>
+                  <span className="qd-kind-icon">{CARDS[kind].icon}</span>{s.cards[kind]}
                 </button>
               ))}
             </div>
@@ -306,8 +311,8 @@ function BoardInner({ initial, note, colorMode, save, onClose }: BoardProps) {
               {EDGE_KINDS.map(kind => (
                 <button key={kind} type="button" className={`qd-chip qd-chip-edge${kind === edgeKind ? " is-active" : ""}`}
                   style={{ "--qd-c": EDGES[kind].color } as CSSProperties}
-                  title={`Novas setas: “${EDGES[kind].label}”`} onClick={() => setEdgeKind(kind)}>
-                  <EdgeSample kind={kind} />{EDGES[kind].label}
+                  title={s.newEdges(s.edges[kind])} onClick={() => setEdgeKind(kind)}>
+                  <EdgeSample kind={kind} />{s.edges[kind]}
                 </button>
               ))}
             </div>
@@ -321,26 +326,25 @@ function BoardInner({ initial, note, colorMode, save, onClose }: BoardProps) {
             )}
             <button type="button" className="qd-btn"
               disabled={!noteText || noteUsed}
-              title={noteText ? `Criar cartão com: “${noteText.slice(0, 140)}${noteText.length > 140 ? "…" : ""}”`
-                : "Escreva na caixa “Thinking while reading” e abra o Flowpad de novo"}
+              title={noteText ? s.noteToCard(`${noteText.slice(0, 140)}${noteText.length > 140 ? "…" : ""}`) : s.noteHint}
               onClick={() => { createCard(cardKind, undefined, noteText, false); setNoteUsed(true); }}>
-              {ICON_NOTE}{noteUsed ? "Nota virou cartão ✓" : "Virar cartão"}
+              {ICON_NOTE}{noteUsed ? s.noteDone : s.noteButton}
             </button>
-            <button type="button" className="qd-btn qd-icon-btn" title="Fechar Flowpad (Esc)" aria-label="Fechar Flowpad" onClick={onClose}>
+            <button type="button" className="qd-btn qd-icon-btn" title={s.closeTitle} aria-label={s.close} onClick={onClose}>
               {ICON_CLOSE}
             </button>
           </Panel>
 
           {nodes.length === 0 && (
             <Panel position="top-center" className="qd-empty">
-              <strong>Quadro vazio</strong>
-              <span>Clique duas vezes no fundo para criar um cartão, ou escolha um tipo na legenda.</span>
-              <span>Arraste das bolinhas de um cartão até outro para ligar com uma seta.</span>
+              <strong>{s.emptyTitle}</strong>
+              <span>{s.emptyCreate}</span>
+              <span>{s.emptyConnect}</span>
             </Panel>
           )}
 
           <Panel position="bottom-center" className="qd-help">
-            Duplo clique: criar / editar · Delete: apagar · Shift + arrastar: selecionar vários · Clique na seta para mudar o tipo
+            {s.help}
           </Panel>
 
           <Controls showInteractive={false} position="bottom-left" />
@@ -357,6 +361,6 @@ export function BoardApp(props: BoardProps) {
   return <ReactFlowProvider><BoardInner {...props} /></ReactFlowProvider>;
 }
 
-export function Loading({ error }: { error?: string }) {
-  return <div className="qd-root qd-loading">{error ? `Não foi possível abrir o Flowpad: ${error}` : "Abrindo Flowpad…"}</div>;
+export function Loading({ error, strings: s }: { error?: string; strings: Strings }) {
+  return <div className="qd-root qd-loading">{error ? s.openError(error) : s.opening}</div>;
 }

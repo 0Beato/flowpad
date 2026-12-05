@@ -16,6 +16,8 @@ Quadro infinito, um por sessão, para montar fluxogramas e mapas do raciocínio 
 - **Apagar:** selecione e aperte Delete ou Backspace. Shift + arrastar seleciona vários.
 - **Virar cartão:** escreva na caixa "Thinking while reading" e abra o Flowpad; o botão cria um cartão com essa anotação.
 
+- **Idioma:** em Settings → Flowpad, escolha Automático, Português ou English.
+
 O quadro salva sozinho em `<dados do LearnHarness>/plugins/flowpad/data/boards/<id-da-sessão>.json`.
 
 ## Instalar
@@ -30,3 +32,19 @@ npm run build      # gera dist/
 npm run typecheck
 ```
 O SDK de tipos (`.sdk/`) é gerado com `npm run sdk` a partir de um checkout do LearnHarness 0.8.0.
+
+---
+
+# Flowpad — LearnHarness plugin (English)
+
+An infinite board, one per session, for building flowcharts and maps of your reasoning while you study.
+
+- Open it with **Flowpad** in a session's top bar (teaching or practice) or **Ctrl+Shift+B**.
+- **Create a card:** double-click the background, or click a type in the legend.
+- **Edit:** double-click a card; Ctrl+Enter or Esc to finish.
+- **Connect cards:** hover a card and drag from a dot to another card. Click an arrow to change its type; double-click its label to rename it.
+- **Delete:** select and press Delete or Backspace. Shift + drag selects several.
+- **Language:** Settings → Flowpad → Automatic, Português or English.
+
+Boards are saved automatically to `<LearnHarness data>/plugins/flowpad/data/boards/<session-id>.json`.
+To install, copy the `flowpad` folder (with `dist/`) into the plugins folder and enable **Flowpad** in Settings → Community plugins.
