@@ -20,7 +20,7 @@ interface Api {
   s: Strings;
   updateCard(id: string, patch: Partial<CardData>): void;
   updateEdge(id: string, patch: Partial<EdgeData>): void;
-  /** True once for a card that was just created, so it opens in edit mode. */
+  /** true uma vez para o cartão recém-criado, que abre já em edição */
   takeAutoEdit(id: string): boolean;
 }
 const ApiContext = createContext<Api | null>(null);
@@ -35,8 +35,6 @@ function decorate(edge: LabeledEdge): LabeledEdge {
   return { ...edge, type: "rotulo", markerEnd: { type: MarkerType.ArrowClosed, color: meta.color, width: 18, height: 18 } };
 }
 
-// ───────────────────────── Card ─────────────────────────
-
 const CardView = memo(function CardView({ id, data, selected }: NodeProps<CardNode>) {
   const api = useApi();
   const [editing, setEditing] = useState(() => api.takeAutoEdit(id));
@@ -45,8 +43,7 @@ const CardView = memo(function CardView({ id, data, selected }: NodeProps<CardNo
   const nextStatus = STATUSES[(STATUSES.indexOf(data.status) + 1) % STATUSES.length]!;
   const textRef = useRef<HTMLTextAreaElement | null>(null);
   useEffect(() => { if (!selected) setMenu(false); }, [selected]);
-  // React Flow keeps a new node hidden until it is measured, so autoFocus can miss.
-  // Retry for a few frames until the textarea is visible and focused.
+  // o React Flow esconde o cartão novo até medir, então o autoFocus falha; tenta por alguns frames
   useEffect(() => {
     if (!editing) return;
     let frames = 0, raf = 0;
@@ -110,8 +107,6 @@ const CardView = memo(function CardView({ id, data, selected }: NodeProps<CardNo
   );
 });
 
-// ───────────────────────── Edge ─────────────────────────
-
 const EdgeView = memo(function EdgeView(props: EdgeProps<LabeledEdge>) {
   const { id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data, selected, markerEnd } = props;
   const api = useApi();
@@ -144,7 +139,7 @@ const EdgeView = memo(function EdgeView(props: EdgeProps<LabeledEdge>) {
                   style={{ "--qd-c": EDGES[k].color } as CSSProperties}
                   onClick={e => {
                     e.stopPropagation();
-                    // Keep a custom label; swap a default one.
+                    // rótulo editado fica, rótulo padrão troca
                     const nextLabel = isDefaultEdgeLabel(kind, saved) ? api.s.edges[k] : saved;
                     api.updateEdge(id, { kind: k, label: nextLabel });
                   }}>
@@ -171,11 +166,9 @@ function EdgeSample({ kind }: { kind: EdgeKind }) {
 const nodeTypes = { card: CardView };
 const edgeTypes = { rotulo: EdgeView };
 
-// ───────────────────────── Board ─────────────────────────
-
 export interface BoardProps {
   initial: Board;
-  /** Text from "Thinking while reading" (or the composer) when the board was opened. */
+  /** texto do "Thinking while reading" (ou da mensagem) quando o quadro abriu */
   note: { text: string; source: "leitura" | "mensagem" } | null;
   colorMode: "light" | "dark";
   strings: Strings;
@@ -209,7 +202,7 @@ function BoardInner({ initial, note, colorMode, strings: s, save, onClose }: Boa
     takeAutoEdit: id => autoEdit.current.delete(id),
   }), [s, setNodes, setEdges]);
 
-  // ── persistence (debounced, flushed on unmount) ──
+  // salvar: espera 500ms, e salva o que faltar ao fechar
   const serialize = useCallback((): Board => ({
     version: BOARD_VERSION,
     nodes: nodes.map(n => ({ id: n.id, position: { x: Math.round(n.position.x), y: Math.round(n.position.y) },
@@ -243,7 +236,6 @@ function BoardInner({ initial, note, colorMode, strings: s, save, onClose }: Boa
     if (p) { clearTimeout(p.timer); pending.current = null; void saveRef.current(p.board).catch(() => {}); }
   }, []);
 
-  // ── creation helpers ──
   const createCard = useCallback((kind: CardKind, at?: { x: number; y: number }, text = "", edit = true) => {
     let position = at;
     if (!position) {
@@ -251,7 +243,7 @@ function BoardInner({ initial, note, colorMode, strings: s, save, onClose }: Boa
       const c = rect ? rf.screenToFlowPosition({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }) : { x: 0, y: 0 };
       position = { x: c.x - CARD_W / 2, y: c.y - CARD_H / 2 };
     }
-    // Nudge so repeated clicks don't stack cards exactly on top of each other.
+    // desloca para não empilhar cartões no mesmo lugar
     const taken = (p: { x: number; y: number }) => rf.getNodes().some(n => Math.abs(n.position.x - p.x) < 12 && Math.abs(n.position.y - p.y) < 12);
     while (taken(position)) position = { x: position.x + 28, y: position.y + 28 };
     const id = uid();

@@ -1,8 +1,8 @@
-/** UI strings for each supported language. */
+/** Textos da interface em cada idioma. */
 import type { CardKind, CardStatus, EdgeKind } from "./model.ts";
 
 export type Lang = "pt" | "en";
-/** What the learner picked in Settings; "auto" follows the system language. */
+/** Escolha do Settings; "auto" segue o idioma do sistema. */
 export type LangSetting = "auto" | Lang;
 export const LANG_SETTINGS: LangSetting[] = ["auto", "pt", "en"];
 
@@ -110,7 +110,6 @@ const en: Strings = {
 
 export const STRINGS: Record<Lang, Strings> = { pt, en };
 
-/** Arrow labels are saved in the board. A label that is still a default one, in
- * any language, follows the current language instead of the saved text. */
+/** Rótulo de seta que ainda é o padrão (em qualquer idioma) segue o idioma atual. */
 export const isDefaultEdgeLabel = (kind: EdgeKind, label: string): boolean =>
   Object.values(STRINGS).some(s => s.edges[kind] === label);

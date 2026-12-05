@@ -4,7 +4,7 @@
   "name": "Flowpad",
   "version": "0.2.0",
   "minAppVersion": "0.8.0",
-  "description": "Um quadro em branco e infinito para suas sessões: cartões, setas com rótulos e fluxogramas para organizar seu raciocínio enquanto estuda. / An infinite blank board for your sessions: cards, labeled arrows and flowcharts to organize your thinking while you study.",
+  "description": "Quadro infinito pra montar fluxogramas e mapas mentais durante as sessões. Infinite board for flowcharts and mind maps in your sessions.",
   "author": "B\\x65ato\\x00",
   "main": "main.js",
   "backend": "backend.cjs",

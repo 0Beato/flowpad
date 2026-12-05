@@ -5,7 +5,7 @@ import { build } from "esbuild";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const output = path.join(root, "dist");
-// Never clobber plugin data: refuse a symlinked dist or a misplaced dist/data.
+// não apaga dados: recusa dist como link ou com uma pasta data dentro
 try {
   if (fs.lstatSync(output).isSymbolicLink()) throw new Error("Refusing to build into a symlinked dist directory.");
   try { fs.lstatSync(path.join(output, "data")); throw new Error("Refusing to build over dist/data."); }
@@ -19,7 +19,7 @@ const common = { absWorkingDir: root, bundle: true, target: "es2022", minify: tr
 await build({ ...common, entryPoints: ["src/main.tsx"], outfile: path.join(output, "main.js"), format: "esm", platform: "browser" });
 await build({ ...common, entryPoints: ["src/backend.ts"], outfile: path.join(output, "backend.cjs"), format: "cjs", platform: "node" });
 
-// React Flow base styles first, then ours.
+// CSS do React Flow primeiro, depois o nosso
 const flowCss = fs.readFileSync(path.join(root, "node_modules/@xyflow/react/dist/style.css"), "utf8");
 fs.writeFileSync(path.join(output, "styles.css"), flowCss + "\n" + fs.readFileSync(path.join(root, "src/styles.css"), "utf8"));
 for (const file of ["manifest.json", "README.md", "LICENSE", "THIRD-PARTY.md"]) fs.copyFileSync(path.join(root, file), path.join(output, file));

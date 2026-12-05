@@ -1,50 +1,42 @@
-# Flowpad — plugin para o LearnHarness
+# Flowpad
 
-Por `B\x65ato\x00`.
+Plugin pro LearnHarness. É um quadro infinito (um por sessão) pra ir montando fluxograma e mapa mental enquanto estuda.
 
-Quadro infinito, um por sessão, para montar fluxogramas e mapas do raciocínio enquanto estuda.
+Feito por `B\x65ato\x00`.
 
-## Como usar
-- Na sessão (teaching ou practice), clique em **Flowpad** na barra do topo, ou use **Ctrl+Shift+B**.
-- **Criar cartão:** clique duas vezes no fundo, ou clique em um tipo na legenda (Conceito, Exemplo, Dúvida, Exercício, Decisão, Resultado).
-- **Editar:** clique duas vezes no cartão. Ctrl+Enter ou Esc para terminar.
-- **Trocar o tipo:** clique no nome do tipo no topo do cartão.
-- **Status:** clique em "+ status" no rodapé (Em andamento → Concluído → nenhum).
-- **Ligar cartões:** passe o mouse no cartão e arraste de uma bolinha até outro cartão.
-  O tipo da seta nova é o selecionado na segunda linha da legenda (Leva a, Se sim, Se não, Exemplo de, Relacionado).
-- **Mudar a seta:** clique nela para trocar o tipo; clique duas vezes no rótulo para renomear.
-- **Apagar:** selecione e aperte Delete ou Backspace. Shift + arrastar seleciona vários.
-- **Virar cartão:** escreva na caixa "Thinking while reading" e abra o Flowpad; o botão cria um cartão com essa anotação.
+## Como usa
 
-- **Idioma:** em Settings → Flowpad, escolha Automático, Português ou English.
+Dentro de uma sessão (teaching ou practice) tem o botão Flowpad lá em cima, ou Ctrl+Shift+B.
 
-O quadro salva sozinho em `<dados do LearnHarness>/plugins/flowpad/data/boards/<id-da-sessão>.json`.
+- Duplo clique no fundo cria um cartão. Também dá pra clicar num tipo na legenda (Conceito, Exemplo, Dúvida, Exercício, Decisão, Resultado).
+- Duplo clique no cartão pra editar, Ctrl+Enter ou Esc pra sair.
+- Clicando no nome do tipo, no topo do cartão, você troca o tipo.
+- O "+ status" no rodapé vai alternando entre Em andamento, Concluído e nada.
+- Pra ligar dois cartões, passa o mouse em um e arrasta de uma das bolinhas até o outro. A seta sai do tipo que estiver marcado na segunda linha da legenda.
+- Clica na seta pra mudar o tipo dela, duplo clique no texto pra renomear.
+- Delete ou Backspace apaga. Shift + arrastar seleciona vários.
+- Se você escreveu algo no "Thinking while reading" antes de abrir, o botão "Virar cartão" transforma isso num cartão.
+
+Dá pra trocar o idioma em Settings → Flowpad (Automático, Português ou English).
+
+Salva sozinho, em `<pasta do LearnHarness>/plugins/flowpad/data/boards/<id da sessão>.json`.
 
 ## Instalar
-Copie a pasta `flowpad` (com `dist/` dentro) para a pasta de plugins
-(Settings → Community plugins → ícone de pasta ao lado de "Installed plugins"),
-clique em atualizar a lista e ative o **Flowpad**.
 
-## Desenvolver
+Baixa o zip da última release e coloca a pasta `flowpad` na pasta de plugins do LearnHarness (Settings → Community plugins, no ícone de pasta do lado de "Installed plugins"). Depois atualiza a lista e ativa o Flowpad.
+
+## Rodar o código
+
 ```sh
 npm ci
-npm run build      # gera dist/
+npm run build
 npm run typecheck
 ```
-O SDK de tipos (`.sdk/`) é gerado com `npm run sdk` a partir de um checkout do LearnHarness 0.8.0.
 
----
+O build gera a pasta `dist/`. Os tipos do `.sdk/` saem do `npm run sdk`, rodando dentro de um checkout do LearnHarness 0.8.0.
 
-# Flowpad — LearnHarness plugin (English)
+## English
 
-An infinite board, one per session, for building flowcharts and maps of your reasoning while you study.
+Flowpad is a LearnHarness plugin: an infinite board (one per session) to sketch flowcharts and mind maps while you study. Open it from the Flowpad button in a session or with Ctrl+Shift+B. Double-click to add or edit cards, drag from a card's dots to connect them. You can switch the language to English in Settings → Flowpad.
 
-- Open it with **Flowpad** in a session's top bar (teaching or practice) or **Ctrl+Shift+B**.
-- **Create a card:** double-click the background, or click a type in the legend.
-- **Edit:** double-click a card; Ctrl+Enter or Esc to finish.
-- **Connect cards:** hover a card and drag from a dot to another card. Click an arrow to change its type; double-click its label to rename it.
-- **Delete:** select and press Delete or Backspace. Shift + drag selects several.
-- **Language:** Settings → Flowpad → Automatic, Português or English.
-
-Boards are saved automatically to `<LearnHarness data>/plugins/flowpad/data/boards/<session-id>.json`.
-To install, copy the `flowpad` folder (with `dist/`) into the plugins folder and enable **Flowpad** in Settings → Community plugins.
+To install, grab the zip from the latest release and drop the `flowpad` folder into LearnHarness's plugins folder, then enable it in Settings → Community plugins.

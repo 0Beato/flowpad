@@ -4,8 +4,7 @@ import { randomUUID } from "node:crypto";
 import type { PluginBackendContext } from "learnharness-plugin-api";
 import { defaultSettings, emptyBoard, parseBoard, parseSessionId, parseSettings } from "./model.ts";
 
-/** Stores one board per session as data/boards/<sessionId>.json, and the plugin
- * settings as data/settings.json (atomic writes). */
+/** Um quadro por sessão em data/boards/<sessionId>.json e as configurações em data/settings.json. */
 export function activate(ctx: PluginBackendContext): () => void {
   const dir = path.join(ctx.dataDirectory, "boards");
   let disposed = false;

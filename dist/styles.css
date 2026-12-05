@@ -624,7 +624,7 @@ svg.react-flow__connectionline {
   fill: var(--xy-edge-label-color, var(--xy-edge-label-color-default));
 }
 
-/* Flowpad — all selectors are scoped under .qd-root / .qd-host. Host theme variables with fallbacks. */
+/* Flowpad: tudo fica dentro de .qd-root / .qd-host. Usa as variáveis de tema do app, com valores padrão. */
 .qd-host { position: relative; width: 100%; height: 100%; min-height: 0; }
 .qd-root {
   --qd-bg: var(--background, #141414);

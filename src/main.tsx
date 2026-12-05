@@ -16,7 +16,7 @@ interface OpenBoard {
   closed: boolean;
 }
 
-/** What the learner had typed when they opened the board. */
+/** o que estava escrito quando o quadro foi aberto */
 function noteFrom(context: SessionAction): BoardProps["note"] {
   const view = context.view;
   if (!view) return null;
@@ -37,7 +37,7 @@ export async function activate(ctx: PluginFrontendContext): Promise<() => void> 
   const cleanups: (() => void)[] = [];
   let language: LangSetting = "auto";
   const strings = () => STRINGS[resolveLang(language)];
-  /** Re-render open boards after the language changes. */
+  // redesenha quadros abertos quando muda o idioma
   const rerenders = new Set<() => void>();
 
   async function load(sessionId: string): Promise<Board> {
@@ -86,7 +86,7 @@ export async function activate(ctx: PluginFrontendContext): Promise<() => void> 
           rerenders.add(rerender);
           render();
           load(sessionId).then(b => { loaded = b; render(); }, (e: unknown) => { lastError = e instanceof Error ? e.message : String(e); render(lastError); });
-          // Follow the app's light/dark switch live.
+          // acompanha o tema claro/escuro do app
           const observer = new MutationObserver(() => {
             const next = colorMode();
             if (next !== mode) { mode = next; rerender(); }
@@ -95,7 +95,7 @@ export async function activate(ctx: PluginFrontendContext): Promise<() => void> 
           return () => {
             observer.disconnect();
             rerenders.delete(rerender);
-            // Unmounting flushes any pending save inside the board.
+            // desmontar salva o que estiver pendente
             root?.unmount();
             root = undefined;
           };

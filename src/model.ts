@@ -1,4 +1,4 @@
-/** Board model shared by the frontend and backend. Plain JSON, versioned. */
+/** Formato do quadro, usado pelo frontend e pelo backend. */
 
 export const BOARD_VERSION = 1;
 
@@ -47,7 +47,7 @@ const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const str = (v: unknown, max = 200): v is string => typeof v === "string" && v.length <= max;
 
-/** Validate untrusted JSON into a Board; throws on anything malformed. */
+/** Valida o JSON do quadro; dá erro se algo estiver errado. */
 export function parseBoard(value: unknown): Board {
   if (!isObj(value)) throw new Error("Quadro inválido.");
   if (value.version !== BOARD_VERSION) throw new Error(`Versão de quadro desconhecida: ${String(value.version)}`);
@@ -82,7 +82,7 @@ export function parseBoard(value: unknown): Board {
   return { version: BOARD_VERSION, nodes, edges, viewport, nextNum };
 }
 
-/** Session ids are used as file names: keep them strictly safe. */
+/** O id da sessão vira nome de arquivo, então só aceita caracteres seguros. */
 export function parseSessionId(value: unknown): string {
   if (typeof value !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(value)) throw new Error("sessionId inválido.");
   return value;
@@ -93,7 +93,7 @@ export interface Settings {
 }
 export const defaultSettings = (): Settings => ({ language: "auto" });
 
-/** Validate untrusted JSON into Settings; throws on anything malformed. */
+/** Valida as configurações salvas. */
 export function parseSettings(value: unknown): Settings {
   if (!isObj(value) || !["auto", "pt", "en"].includes(value.language as string)) throw new Error("Invalid settings.");
   return { language: value.language as Settings["language"] };
