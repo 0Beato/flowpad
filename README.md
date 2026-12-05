@@ -2,7 +2,7 @@
 
 Plugin pro LearnHarness. É um quadro infinito (um por sessão) pra ir montando fluxograma e mapa mental enquanto estuda.
 
-Feito por `B\x65ato\x00`.
+<img width="1440" height="900" alt="image" src="https://github.com/user-attachments/assets/4cff5f5d-6988-4b78-9902-6b739c856aa5" />
 
 ## Como usa
 
