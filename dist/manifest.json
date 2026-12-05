@@ -1,0 +1,12 @@
+{
+  "apiVersion": 1,
+  "id": "flowpad",
+  "name": "Flowpad",
+  "version": "0.1.0",
+  "minAppVersion": "0.8.0",
+  "description": "Um quadro em branco, infinito para suas sessões: cartões, setas com rótulos e fluxogramas organize seu raciocínio visualmente enquanto estuda.",
+  "author": "B\\x65ato\\x00",
+  "main": "main.js",
+  "backend": "backend.cjs",
+  "styles": "styles.css"
+}

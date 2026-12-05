@@ -1,0 +1,4 @@
+node_modules/
+# Quadros salvos do usuário (dados locais, não vão pro repositório)
+data/
+*.tmp
